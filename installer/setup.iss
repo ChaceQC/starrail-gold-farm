@@ -7,6 +7,7 @@ AppId={{87CCF1A4-54B2-4E2F-A625-6485413D6D27}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName}
+SetupIconFile=app.ico
 UninstallDisplayName={#AppName}
 UninstallDisplayIcon={app}\{#AppExeName}
 DefaultDirName={autopf}\{#AppSlug}

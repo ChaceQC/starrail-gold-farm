@@ -53,7 +53,7 @@ jobs:
           if ($env:RELEASE_TAG -cne $expectedTag) {
             throw "Release tag '$env:RELEASE_TAG' does not match pyproject.toml; expected '$expectedTag'."
           }
-          uv run --locked --with pyinstaller==6.18.0 pyinstaller --onedir --windowed --uac-admin --name "$projectName" --add-data "${buildMetadata}:." --add-data "samples:samples" gui.py
+          uv run --locked --with pyinstaller==6.18.0 pyinstaller --onedir --windowed --uac-admin --name "$projectName" --icon "installer/app.ico" --add-data "${buildMetadata}:." --add-data "samples:samples" gui.py
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer/setup.iss
       - name: Attach installer to release
         env:
