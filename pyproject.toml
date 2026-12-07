@@ -1,0 +1,17 @@
+[project]
+name = "starrail-gold-farm"
+version = "1.0.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=1.26,<3",
+    "opencv-python>=4.10,<5",
+    "pyside6-essentials>=6.12.1",
+    "windows-capture==2.0.1",
+]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32'"]
+
+[tool.starrail-gold-farm]
+usage_endpoint = ""

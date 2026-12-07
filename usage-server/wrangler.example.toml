@@ -1,0 +1,13 @@
+name = "starrail-gold-farm-usage"
+main = "worker.mjs"
+compatibility_date = "2025-09-01"
+workers_dev = true
+preview_urls = false
+
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "USAGE_DB"
+database_name = "starrail-gold-farm-usage"
+database_id = "replace-with-d1-database-id"

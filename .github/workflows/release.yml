@@ -1,0 +1,61 @@
+name: Release Windows installer
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  windows-installer:
+    runs-on: windows-2025
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+      - name: Build Windows installer
+        env:
+          BUILD_USAGE_ENDPOINT: ${{ vars.USAGE_ENDPOINT }}
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $projectName, $version, $buildMetadata = @'
+          import json
+          import os
+          import re
+          import tomllib
+          from pathlib import Path
+
+          from usage_stats import usage_destination
+
+          metadata = Path("pyproject.toml")
+          text = metadata.read_text(encoding="utf-8")
+          project = tomllib.loads(text)["project"]
+          endpoint = os.environ.get("BUILD_USAGE_ENDPOINT", "").strip()
+          if endpoint:
+              if usage_destination(endpoint) is None:
+                  raise SystemExit("USAGE_ENDPOINT must be an HTTPS /usage URL without credentials, a query, or a fragment.")
+              text, count = re.subn(r"(?m)^usage_endpoint[ \t]*=.*$", lambda _: f"usage_endpoint = {json.dumps(endpoint, ensure_ascii=False)}", text)
+              if count != 1:
+                  raise SystemExit("Expected one usage_endpoint setting in pyproject.toml.")
+              metadata = Path(os.environ["RUNNER_TEMP"]) / "pyproject.toml"
+              metadata.write_text(text, encoding="utf-8")
+
+          print(project["name"])
+          print(project["version"])
+          print(metadata)
+          '@ | uv run --locked python -X utf8 -
+          $expectedTag = "v$version"
+          if ($env:RELEASE_TAG -cne $expectedTag) {
+            throw "Release tag '$env:RELEASE_TAG' does not match pyproject.toml; expected '$expectedTag'."
+          }
+          uv run --locked --with pyinstaller==6.18.0 pyinstaller --onedir --windowed --uac-admin --name "$projectName" --add-data "${buildMetadata}:." --add-data "samples:samples" gui.py
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer/setup.iss
+      - name: Attach installer to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$env:RELEASE_TAG" (Get-Item -LiteralPath "dist/installer/starrail-gold-farm_${env:RELEASE_TAG}.exe").FullName
