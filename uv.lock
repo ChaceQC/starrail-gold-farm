@@ -55,7 +55,7 @@ wheels = [
 
 [[package]]
 name = "starrail-gold-farm"
-version = "1.0.1"
+version = "1.0.2"
 source = { virtual = "." }
 dependencies = [
     { name = "numpy", marker = "sys_platform == 'win32'" },
