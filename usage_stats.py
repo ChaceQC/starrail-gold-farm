@@ -11,7 +11,7 @@ from time import monotonic
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
-_SEND_TIMEOUT = 2.0
+_SEND_TIMEOUT = 5.0
 
 
 def usage_destination(endpoint: str) -> tuple[str, int] | None:
@@ -81,9 +81,7 @@ class UsageSession:
             return
         self._record(self._finish, int(monotonic() - self._started))
         if self._destination is not None:
-            sender = Thread(target=_post, args=(self._finish, self._destination), daemon=True)
-            sender.start()
-            sender.join(_SEND_TIMEOUT)
+            _post(self._finish, self._destination)
 
     def _record(self, path: Path, duration_seconds: int | None) -> None:
         payload = {
