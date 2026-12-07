@@ -448,8 +448,18 @@ def build_stylesheet(palette: Palette | None = None) -> str:
         selection-background-color: {p.selection_bg};
         selection-color: {p.text_primary};
     }}
-    QMainWindow, QWidget#MainCanvas {{
+    QMainWindow, QDialog#StartupDialog, QWidget#MainCanvas {{
         background-color: {p.bg_window};
+    }}
+    QFrame#DialogHeader {{
+        background-color: {p.bg_topbar};
+        border: none;
+        border-bottom: 1px solid {p.border};
+    }}
+    QFrame#DialogFooter {{
+        background-color: {p.bg_topbar};
+        border: none;
+        border-top: 1px solid {p.border};
     }}
     QFrame#Sidebar {{
         background-color: {p.bg_sidebar};
@@ -504,6 +514,11 @@ def build_stylesheet(palette: Palette | None = None) -> str:
         border: none;
         max-width: 1px;
         min-width: 1px;
+    }}
+    QFrame#GoodBanner {{
+        background-color: {p.good_surface};
+        border: 1px solid {p.good_border};
+        border-radius: 10px;
     }}
     QFrame#AlertBanner {{
         background-color: {p.warning_surface};

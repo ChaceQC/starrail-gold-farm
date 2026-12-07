@@ -353,6 +353,31 @@ def render_pixmap(name: str, color: str, size: int = 16, stroke: float = 1.75) -
         p.setBrush(QBrush(c))
         p.drawEllipse(QPointF(12.0, 16.4), 1.1, 1.1)
 
+    elif name == "lock":
+        p.drawRoundedRect(QRectF(5.2, 10.8, 13.6, 9.6), 2.4, 2.4)
+        shackle = QPainterPath()
+        shackle.moveTo(8.2, 10.8)
+        shackle.lineTo(8.2, 7.6)
+        shackle.arcTo(QRectF(8.2, 3.8, 7.6, 7.6), 180, -180)
+        shackle.lineTo(15.8, 10.8)
+        p.drawPath(shackle)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(c))
+        p.drawEllipse(QPointF(12.0, 15.6), 1.2, 1.2)
+
+    elif name == "sparkle":
+        star = QPainterPath()
+        star.moveTo(12.0, 3.2)
+        star.quadTo(12.3, 11.7, 20.8, 12.0)
+        star.quadTo(12.3, 12.3, 12.0, 20.8)
+        star.quadTo(11.7, 12.3, 3.2, 12.0)
+        star.quadTo(11.7, 11.7, 12.0, 3.2)
+        star.closeSubpath()
+        p.drawPath(star)
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QBrush(c))
+        p.drawEllipse(QPointF(18.2, 5.8), 1.1, 1.1)
+
     p.end()
     return pm
 

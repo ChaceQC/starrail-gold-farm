@@ -1782,6 +1782,59 @@ class GuiBehaviorTests(unittest.TestCase):
                 win.close()
                 app.processEvents()
 
+    def test_startup_dialogs_render_and_preserve_consent_defaults(self) -> None:
+        from PySide6.QtWidgets import QApplication, QDialog, QLabel
+        from ui.theme import THEME, build_stylesheet
+        from ui.widgets.startup_dialogs import FirstUseNoticeDialog, UsageAgreementDialog
+
+        app = QApplication.instance() or QApplication([])
+        original_mode = THEME.mode
+        try:
+            for mode in ("light", "dark"):
+                pal = THEME.set_mode(mode, emit=False)
+                app.setStyleSheet(build_stylesheet(pal))
+
+                remote_dlg = UsageAgreementDialog(("usage.example.com", 443))
+                try:
+                    self.assertEqual(remote_dlg.windowTitle(), "使用数据统计协议")
+                    self.assertTrue(remote_dlg._refuse_btn.isDefault())
+                    self.assertFalse(remote_dlg._agree_btn.isDefault())
+                    labels = [lbl.text() for lbl in remote_dlg.findChildren(QLabel)]
+                    self.assertIn("HTTPS 加密上传", labels)
+                    self.assertFalse(any("usage.example.com" in text for text in labels))
+                    self.assertTrue(any("绝不采集" in text for text in labels))
+
+                    remote_dlg._agree_btn.click()
+                    self.assertEqual(remote_dlg.result(), int(QDialog.DialogCode.Accepted))
+                    remote_dlg._refuse_btn.click()
+                    self.assertEqual(remote_dlg.result(), int(QDialog.DialogCode.Rejected))
+                finally:
+                    remote_dlg.close()
+
+                local_dlg = UsageAgreementDialog(None)
+                try:
+                    labels = [lbl.text() for lbl in local_dlg.findChildren(QLabel)]
+                    self.assertIn("仅限本机保存", labels)
+                finally:
+                    local_dlg.close()
+
+                notice_dlg = FirstUseNoticeDialog()
+                try:
+                    self.assertEqual(notice_dlg.windowTitle(), "首次使用提示")
+                    self.assertTrue(notice_dlg._confirm_btn.isDefault())
+                    labels = [lbl.text() for lbl in notice_dlg.findChildren(QLabel)]
+                    self.assertTrue(any("黑市主理人" in text for text in labels))
+                    self.assertTrue(any("晶矿" in text for text in labels))
+                    self.assertTrue(any("30% 额外获得" in text for text in labels))
+                    notice_dlg._confirm_btn.click()
+                    self.assertEqual(notice_dlg.result(), int(QDialog.DialogCode.Accepted))
+                finally:
+                    notice_dlg.close()
+        finally:
+            pal = THEME.set_mode(original_mode, emit=False)
+            app.setStyleSheet(build_stylesheet(pal))
+            app.processEvents()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -59,7 +59,7 @@ uv run --locked python -X utf8 gui.py
 
 ### 使用数据统计
 
-桌面端首次打开时会展示《使用数据统计协议》；同意后才记录，拒绝或关闭协议窗口会退出。统计以软件专用的设备编号区分不同的 Windows 安装，升级版本不会改变编号。每次打开产生一条会话，正常退出时记录时长；没有退出记录的会话只计打开次数。
+桌面端首次打开时会展示《使用数据统计协议》；仅在同意后开始记录，拒绝或关闭协议窗口将退出程序。统计仅记录三项字段：由本机对 Windows 系统标识做单向哈希生成的本软件专用设备编号（原始标识不上传，升级版本不变）、每次进入主界面生成的随机启动编号，以及正常退出时的单次使用时长（异常退出仅计打开次数）。这项统计不包含账号、游戏 UID、对局操作、截图或运行日志。
 
 默认记录只保存在本机。需要跨设备汇总时，按[接收服务部署说明](usage-server/README.md)部署 Cloudflare Worker 和 D1。发布 GitHub Release 前，在仓库的 **Settings → Secrets and variables → Actions → Variables** 下添加 `USAGE_ENDPOINT`，填写公开的 `https://…/usage` 地址。Release Action 会把它写入安装包使用的配置，不会改动仓库里的 `pyproject.toml`。本地打包或未设置仓库变量时，使用 `pyproject.toml` 中的 `usage_endpoint`。首次启用上传或更换接收地址后，程序会重新征得同意；之前仅本机保存的记录不会上传。
 
