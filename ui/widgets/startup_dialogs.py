@@ -368,7 +368,7 @@ class FirstUseNoticeDialog(_StartupDialogBase):
             _make_header(
                 icon_name="sparkle",
                 title="首次使用提示",
-                subtitle="启动自动刷金前，请确认游戏满足以下 3 项条件，避免无法生效或误触失败。",
+                subtitle="启动自动刷金前，请确认游戏设置符合以下 4 项提醒。",
                 badge_text="使用前必看",
                 badge_variant="warning",
                 pal=pal,
@@ -398,10 +398,17 @@ class FirstUseNoticeDialog(_StartupDialogBase):
             ),
             (
                 "3",
-                "建议给阿哈带上「30% 额外获得」光环",
+                "将阿哈放在前台最右侧",
                 "推荐",
                 "accent",
-                "装备该光环可显著提升收益产出；未携带会明显降低刷金效率。",
+                "建议给阿哈带上「30% 额外获得」的光环，否则会降低刷金效率。",
+            ),
+            (
+                "4",
+                "尽量让投影仪位于装备栏最左侧",
+                "推荐",
+                "accent",
+                "先清空，再退出重进，投影仪就会在最左侧。",
             ),
         )
         for number, title, badge_text, tone, desc in tips:
